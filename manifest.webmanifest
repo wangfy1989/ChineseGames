@@ -1,0 +1,15 @@
+{
+  "background_color": "#eaf7fd",
+  "description": "苏教版一年级语文训练游戏：拼音、识字、课文、古诗、寓言绘本、错题本、模拟试卷、家长报告。",
+  "display": "standalone",
+  "icons": [
+    { "purpose": "any", "sizes": "any", "src": "./icons/icon.svg", "type": "image/svg+xml" }
+  ],
+  "lang": "zh-CN",
+  "name": "语文大冒险 · 苏教版一年级",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "语文大冒险",
+  "start_url": "./index.html",
+  "theme_color": "#eaf7fd"
+}

@@ -1,0 +1,147 @@
+// 语文大冒险自测：关卡/题库/绘本/宝箱/存档兼容/样式关键值
+import { readFileSync } from 'node:fs';
+import {
+  GRADES, LEVELS, levelsOfGrade, makeRng, makeLevelQuestions, makeSimilar,
+  makeExam, validateAnswer, slotTypesOf,
+} from '../js/questions.js';
+import { STORIES, storyById } from '../js/stories.js';
+import { ANIMALS, animalSvg, animalIdOfEmoji } from '../js/animals.js';
+import { renderVisual } from '../js/visuals.js';
+import { PINYIN, annotate } from '../js/pinyin.js';
+
+// store 依赖 localStorage，先 stub
+const mem = {};
+globalThis.localStorage = {
+  getItem: (k) => (k in mem ? mem[k] : null),
+  setItem: (k, v) => { mem[k] = String(v); },
+  removeItem: (k) => { delete mem[k]; },
+};
+const { loadState, saveState, chestStatus, openChest, BADGES } = await import('../js/store.js');
+
+let pass = 0; let fail = 0;
+const ok = (cond, msg) => { if (cond) pass += 1; else { fail += 1; console.error('FAIL:', msg); } };
+
+// 关卡结构：上册12关（拼音7+识字2+课文3）、下册10关（含1关拼音复习）
+ok(GRADES.length === 2, '两张地图');
+ok(levelsOfGrade(1).length === 12, `上册12关，实际${levelsOfGrade(1).length}`);
+ok(levelsOfGrade(2).length === 10, `下册10关，实际${levelsOfGrade(2).length}`);
+const pinyinLevels1 = levelsOfGrade(1).filter((l) => /拼音|声母|韵母|整体认读|声调/.test(l.knowledge + l.name));
+ok(pinyinLevels1.length >= 7, `上册拼音关>=7，实际${pinyinLevels1.length}`);
+ok(levelsOfGrade(2).some((l) => /拼音/.test(l.knowledge + l.name)), '下册含拼音复习关');
+ok(new Set(LEVELS.map((l) => l.id)).size === LEVELS.length, '关卡id唯一');
+
+// 题库校验：每关抽6题、答案唯一在选项/wordBank内、校验逻辑
+let audioCount = 0;
+for (const level of LEVELS) {
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const qs = makeLevelQuestions(level, makeRng(seed * 7919));
+    ok(qs.length === 6, `${level.id} 每关6题`);
+    ok(new Set(qs.map((q) => q.id)).size === 6, `${level.id} 题目不重复`);
+    for (const q of qs) {
+      ok(!!q.stem && !!q.explanation && !!q.hint && !!q.answerText, `${level.id} 题字段齐全`);
+      ok(q.grade === level.grade && q.levelId === level.id, `${level.id} 题归属正确`);
+      if (q.audio) audioCount += 1;
+      if (q.type === 'choice') {
+        ok(Array.isArray(q.options) && q.options.length === 4, `${level.id} 选择题4选项`);
+        ok(q.options.filter((o) => o === q.answer).length === 1, `${level.id} 答案唯一在选项内: ${q.stem}`);
+        ok(validateAnswer(q, q.answer).ok, `${level.id} 正确答案校验通过`);
+        ok(!validateAnswer(q, '__wrong__').ok, `${level.id} 错误答案校验不通过`);
+      } else if (q.type === 'fill') {
+        const answers = q.parts.filter((p) => p.slot).map((p) => p.answer);
+        ok(answers.length >= 1, `${level.id} 填空有方框`);
+        for (const a of answers) ok((q.wordBank || []).includes(a), `${level.id} 填空答案在选字区: ${a}`);
+        ok(slotTypesOf(q).length === answers.length, `${level.id} slotTypes一致`);
+        ok(validateAnswer(q, answers).ok, `${level.id} 填空正确答案校验通过`);
+        ok(validateAnswer(q, answers.map(() => '')).reason === 'incomplete', `${level.id} 空填 incomplete`);
+      } else {
+        ok(false, `${level.id} 未知题型 ${q.type}`);
+      }
+    }
+  }
+  const sim = makeSimilar(makeLevelQuestions(level, makeRng(42))[0], makeRng(7));
+  ok(sim && sim.levelId === level.id, `${level.id} 同类题同关卡`);
+}
+ok(audioCount > 100, `听音题数量充足（抽样累计${audioCount}）`);
+
+// 模拟试卷
+for (const grade of [1, 2]) {
+  const quiz = makeExam({ grade, scope: 'all', mode: 'quiz', rng: makeRng(11) });
+  ok(quiz.questions.length === 10, `学期${grade} 小测10题`);
+  ok(quiz.questions.reduce((s, q) => s + q.score, 0) === 100, `学期${grade} 小测100分`);
+  ok(quiz.bonus && quiz.bonus.score === 10, `学期${grade} 附加题10分`);
+  const formal = makeExam({ grade, scope: 'all', mode: 'formal', rng: makeRng(13) });
+  ok(formal.questions.length === 20, `学期${grade} 正式卷20题`);
+  ok(formal.questions.reduce((s, q) => s + q.score, 0) === 100, `学期${grade} 正式卷100分`);
+  const sections = new Set(formal.questions.map((q) => q.section));
+  ok(sections.size >= 4, `学期${grade} 大题结构丰富: ${[...sections].join('/')}`);
+}
+
+// 绘本：20本、页数、理解题、寓意、红线词
+const EXPECTED = ['守株待兔','亡羊补牢','揠苗助长','画蛇添足','井底之蛙','刻舟求剑','掩耳盗铃','自相矛盾','龟兔赛跑','狼来了','猴子捞月','盲人摸象','叶公好龙','买椟还珠','南辕北辙','对牛弹琴','望梅止渴','狐假虎威','杯弓蛇影','塞翁失马'];
+ok(STORIES.length === 20, '20本绘本');
+ok(STORIES.map((s) => s.title).join(',') === EXPECTED.join(','), '绘本清单与顺序');
+const BANNED = ['杀', '血', '死', '打死', '吃掉', '恐怖', '鬼', '赌', '偷钱'];
+for (const st of STORIES) {
+  ok(st.pages.length >= 4 && st.pages.length <= 6, `${st.title} 4-6页`);
+  ok(st.questions.length === 2, `${st.title} 2道理解题`);
+  ok(!!st.moral && st.moral.length >= 6, `${st.title} 寓意非空`);
+  ok(!!st.emoji && !!st.color, `${st.title} 封面字段`);
+  for (const p of st.pages) ok(!!p.text && !!p.scene, `${st.title} 每页文字+场景`);
+  for (const q of st.questions) {
+    ok(q.options.length === 4 && q.options.filter((o) => o === q.answer).length === 1, `${st.title} 理解题答案唯一`);
+  }
+  const allText = st.pages.map((p) => p.text).join('') + st.moral;
+  for (const w of BANNED) ok(!allText.includes(w), `${st.title} 无红线词「${w}」`);
+  ok(storyById(st.id) === st, `${st.title} storyById`);
+}
+
+// 小动物 SVG
+ok(ANIMALS.length >= 12, `小动物种类>=12，实际${ANIMALS.length}`);
+for (const a of ANIMALS) ok(animalSvg(a.id).includes('<svg'), `动物SVG ${a.name}`);
+ok(animalIdOfEmoji('🐰') === 'rabbit' && animalIdOfEmoji('🐸') === 'frog', 'emoji映射动物');
+ok(renderVisual({ kind: 'scene', text: '🌳🐰🥕' }).includes('animal-rabbit'), '绘本场景含手绘小白兔');
+ok(renderVisual({ kind: 'animal', animal: 'squirrel' }).includes('animal-squirrel'), 'animal配图');
+ok(renderVisual({ kind: 'char', text: '山' }).includes('山'), '田字格配图');
+ok(renderVisual(null) === '', '空配图');
+
+// 宝箱逻辑 + 旧存档兼容（独立key）
+let state = loadState();
+ok(state.diamonds === 0 && state.stories && typeof state.stories === 'object', '新存档默认值');
+for (const l of levelsOfGrade(1)) state.levels[l.id] = { stars: 2, plays: 1 };
+let st = chestStatus(state, LEVELS, 1);
+ok(st.unlocked && st.reward === 10 + 24, `上册宝箱解锁奖励${st.reward}`);
+const opened = openChest(state, LEVELS, 1);
+ok(opened.ok && state.diamonds === 34, '开箱钻石入账');
+ok(!openChest(state, LEVELS, 1).ok && state.diamonds === 34, '宝箱只能开一次');
+ok(!openChest(state, LEVELS, 2).ok, '下册未通关宝箱上锁');
+saveState(state);
+ok('chinese-g1-v1' in mem, '独立localStorage key chinese-g1-v1');
+mem['chinese-g1-v1'] = JSON.stringify({ coins: 50, levels: {} }); // 旧存档无新字段
+state = loadState();
+ok(state.coins === 50 && state.diamonds === 0 && state.stories && state.settings.sound === true, '旧存档兼容补齐');
+ok(BADGES.some((b) => b.id === 'story-20'), '绘本徽章');
+
+// 拼音覆盖：关卡名/绘本标题用字
+let missing = 0;
+const sample = LEVELS.map((l) => l.name + l.knowledge).join('') + STORIES.map((s) => s.title).join('');
+for (const ch of sample) if (/[\u4e00-\u9fff]/.test(ch) && !PINYIN[ch]) missing += 1;
+ok(missing === 0, `拼音覆盖关卡/绘本用字，缺${missing}`);
+ok(annotate('语文').includes('<ruby>'), '拼音标注ruby');
+
+// 样式/框架关键值
+const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+ok(css.includes('100dvh'), '一页显示100dvh');
+ok(/rt\s*\{[^}]*max\(14px/.test(css) || css.includes('max(14px'), '拼音>=14px');
+ok(css.includes('.bookshelf') && css.includes('.story-text'), '绘本馆样式');
+const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+ok(app.includes('showCorrectOverlay') && app.includes('CHECK_HOLD_MS'), '大√飞入气泡');
+ok(app.includes('speakText') && app.includes('speechSynthesis'), '听音朗读');
+ok(app.includes('showExplain'), '提交与看解析分开');
+ok(app.includes('语文大冒险'), '独立项目名');
+const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
+ok(sw.includes('chinese-v1') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW独立缓存含绘本/动物');
+const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+ok(manifest.name.includes('语文'), 'manifest独立');
+
+console.log(`\n结果：通过 ${pass} 项，失败 ${fail} 项`);
+process.exit(fail ? 1 : 0);
