@@ -90,8 +90,27 @@ function py2x(items, idxs, label = '汉字', cat = '拼音') {
     const [word, py, emoji] = items[i];
     return C(`看拼音，选出正确的${label}。`, [word, ...others(items, i, 0)], word,
       `“${word}”读 ${py}。`, '慢慢拼一拼，再读一读。',
-      { display: py, cat, ...(emoji ? { visual: { kind: 'emoji', text: emoji } } : {}) });
+      // 考察根据拼音识字：选项只显示汉字，强制不标拼音，否则对拼音即可作答。
+      { display: py, cat, optionsNoPinyin: true, ...(emoji ? { visual: { kind: 'emoji', text: emoji } } : {}) });
   });
+}
+
+// 选项/选字区是否强制不标拼音（不受拼音开关影响）。
+// 判定原则：题干给出拼音或读音、答案是汉字时，选项标拼音等于把答案读音写在选项上，
+// 孩子对拼音/对声音就能选，不考察识字，必须去掉。包括：
+// 看拼音选汉字/词语、听音选汉字（含填空），以及答案为数字汉字的认读题
+//（选项拼音直接读出数字，如“五”标 wǔ）。旧错题存档没有标记字段，靠题干判定兜底。
+// 看汉字选拼音（选项本身是拼音）、看图/听音选拼音、组词/反义词/量词/阅读理解
+// 等选项拼音不与题干拼音相同、不泄题的，保留拼音辅助认读。
+export function optionsNoPinyin(q) {
+  if (!q) return false;
+  if (q.optionsNoPinyin) return true;
+  const stem = String(q.stem || '');
+  if (/^看拼音，选出正确的(汉字|词语)。$/.test(stem)) return true;
+  if (q.audio && /选出听到的汉字/.test(stem)) return true;
+  if (stem === '下面哪个是数字？') return true;
+  if (/^(把数字排好队|数一数|数笔画|看声调)，填一填。$/.test(stem)) return true;
+  return false;
 }
 function x2py(items, idxs, label = '汉字', cat = '拼音') {
   return idxs.map((i) => {
@@ -552,6 +571,7 @@ LEVELS.forEach((level, li) => {
     if (rest.display) out.display = rest.display;
     if (rest.visual) out.visual = rest.visual;
     if (rest.audio) out.audio = rest.audio;
+    if (optionsNoPinyin(rest)) out.optionsNoPinyin = true;
     // 池内先打乱一次（播种固定），避免正确答案总在第一个；抽题时还会再打乱。
     const rng = makeRng(1000 + li * 100 + i);
     if (rest.type === 'choice') {

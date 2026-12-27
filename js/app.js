@@ -1,7 +1,7 @@
 // 语文大冒险主程序：首页 / 闯关地图 / 绘本馆 / 错题本 / 模拟试卷 / 家长报告。
 import {
   GRADES, LEVELS, levelsOfGrade, levelById, makeRng, makeLevelQuestions,
-  makeSimilar, makeExam, validateAnswer, slotTypesOf, partsToString,
+  makeSimilar, makeExam, validateAnswer, slotTypesOf, partsToString, optionsNoPinyin,
 } from './questions.js';
 import { STORIES, storyById } from './stories.js';
 import { animalSvg, animalIdOfEmoji } from './animals.js';
@@ -24,7 +24,7 @@ let storySession = null; // 绘本阅读会话
 let toastTimer = null;
 let openingChest = null; // 正在开箱动画的年级，防重复点击
 
-const APP_VERSION = 'v2 · 2026-12-27';
+const APP_VERSION = 'v3 · 2026-12-27';
 const py = (t) => annotate(t, state.settings.pinyin);
 const save = () => saveState(state);
 
@@ -238,11 +238,15 @@ function slotButton(value, type, idx, active) {
 }
 
 // 答题区：选择题按钮，或选字填空（方框 + 大按钮选字，不用系统键盘）
+// 看拼音/听音选汉字等识字题：选项与选字区强制不标拼音（不受拼音开关影响），
+// 否则选项上的拼音与题干拼音/读音相同，孩子对拼音就能选，不考察识字。
+// 闯关、错题重练、模拟试卷共用本函数，同步生效；旧错题无标记字段时按题干判定。
 function answerArea(q, values, active, selected) {
+  const optionPy = optionsNoPinyin(q) ? (t) => annotate(t, false) : py;
   if (q.type === 'choice') {
     return `<div class="options">${q.options.map((o) =>
       `<button type="button" class="option ${String(o).length > 6 ? 'long' : ''} ${selected === o ? 'selected' : ''}"
-        data-action="choice" data-value="${esc(o)}">${py(o)}</button>`).join('')}</div>`;
+        data-action="choice" data-value="${esc(o)}">${optionPy(o)}</button>`).join('')}</div>`;
   }
   let idx = 0;
   const expr = `<div class="expr">${q.parts.map((p) => {
@@ -253,7 +257,7 @@ function answerArea(q, values, active, selected) {
   const keypad = `<div class="keypad word">
     <div class="keypad-label">● 点方框，再从下面选字填进去</div>
     <div class="keys word-keys">${(q.wordBank || []).map((k) =>
-      `<button type="button" class="key word-key" data-action="key" data-key="${esc(k)}">${py(k)}</button>`).join('')}</div>
+      `<button type="button" class="key word-key" data-action="key" data-key="${esc(k)}">${optionPy(k)}</button>`).join('')}</div>
   </div>`;
   return `${expr}${keypad}`;
 }

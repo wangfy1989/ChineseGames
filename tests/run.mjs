@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import {
   GRADES, LEVELS, QUESTION_BANK, levelsOfGrade, makeRng, makeLevelQuestions, makeSimilar,
-  makeExam, validateAnswer, slotTypesOf,
+  makeExam, validateAnswer, slotTypesOf, optionsNoPinyin,
 } from '../js/questions.js';
 import { STORIES, storyById } from '../js/stories.js';
 import { ANIMALS, animalSvg, animalIdOfEmoji } from '../js/animals.js';
@@ -146,10 +146,38 @@ for (const qs of Object.values(QUESTION_BANK)) for (const q of qs) {
   if (q.audio && q.display && /[a-züāáǎàēéěèīíǐìōóǒòūúǔù]/.test(q.display)) leaks += 1; // 听音题不展示目标拼音
 }
 ok(leaks === 0, `display不泄题，泄题${leaks}道`);
+// 选项拼音不泄题：看拼音/听音选汉字等识字题，选项与选字区强制不标拼音
+//（如看拼音 bā 选汉字，选项“八”若标 bā，孩子对拼音就能选，不考察识字）
+const allQuestions = Object.values(QUESTION_BANK).flat();
+const noPyQuestions = allQuestions.filter((q) => q.optionsNoPinyin);
+ok(noPyQuestions.length === 107, `optionsNoPinyin标记覆盖107道，实际${noPyQuestions.length}`);
+for (const q of allQuestions) {
+  const mustHide = /^看拼音，选出正确的(汉字|词语)。$/.test(q.stem)
+    || (!!q.audio && /选出听到的汉字/.test(q.stem));
+  if (mustHide) ok(q.optionsNoPinyin === true && optionsNoPinyin(q), `识字题标记不标选项拼音: ${q.stem} ${q.display || q.audio}`);
+  ok(optionsNoPinyin(q) === !!q.optionsNoPinyin, `题库标记与判定一致: ${q.id}`);
+  if (q.optionsNoPinyin) {
+    // 模拟渲染：强制 annotate(..., false)，选项/选字区不得出现 ruby 拼音
+    for (const o of (q.type === 'choice' ? q.options : q.wordBank)) {
+      ok(!annotate(o, false).includes('<ruby>'), `选项渲染无拼音: ${q.id} ${o}`);
+    }
+  }
+}
+// 不泄题的题型保留选项拼音：看汉字选拼音（选项是拼音本身）、组词/反义词/量词、看图/听音选拼音
+for (const pat of [/看(汉字|词语)，选出正确的拼音/, /选字组词/, /填反义词/, /填上合适的量词/, /看图，选出正确的拼音/, /选出听到的拼音/]) {
+  const qs = allQuestions.filter((q) => pat.test(q.stem));
+  ok(qs.length > 0 && qs.every((q) => !q.optionsNoPinyin && !optionsNoPinyin(q)), `保留选项拼音不误标: ${pat}`);
+}
+// 旧错题存档无标记字段时按题干判定兜底（错题重练/试卷共用 answerArea）
+ok(optionsNoPinyin({ stem: '看拼音，选出正确的汉字。', display: 'bā', options: ['爬', '妈', '发', '八'] }), '旧存档看拼音选汉字兜底判定');
+ok(optionsNoPinyin({ stem: '点喇叭听一听，选出听到的汉字。', audio: '妈，mā', options: ['妈', '爬'] }), '旧存档听音选汉字兜底判定');
+ok(app.includes('optionsNoPinyin(q) ? (t) => annotate(t, false) : py')
+  && app.includes('${optionPy(o)}') && app.includes('${optionPy(k)}'), 'answerArea强制选项/选字区不标拼音');
 ok(app.includes('showExplain'), '提交与看解析分开');
 ok(app.includes('语文大冒险'), '独立项目名');
 const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
-ok(sw.includes('chinese-v2') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW独立缓存含绘本/动物');
+ok(sw.includes('chinese-v3') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW独立缓存含绘本/动物');
+ok(app.includes("APP_VERSION = 'v3"), '版本号v3');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 ok(manifest.name.includes('语文'), 'manifest独立');
 

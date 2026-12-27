@@ -1,7 +1,7 @@
 # 语文大冒险 · 苏教版一年级语文训练游戏
 
 独立项目，与数学版 KidGames 分开：独立目录、独立 localStorage（`chinese-g1-v1`）、
-独立 PWA manifest / 图标 / 版本号（v2）。
+独立 PWA manifest / 图标 / 版本号（v3）。
 建议 GitHub 仓库名 **ChineseGames**，GitHub Pages 地址
 https://wangfy1989.github.io/ChineseGames/ （与数学 https://wangfy1989.github.io/KidGames/ 分开）。
 
