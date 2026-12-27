@@ -176,10 +176,19 @@ ok(app.includes('optionsNoPinyin(q) ? (t) => annotate(t, false) : py')
 ok(app.includes('showExplain'), '提交与看解析分开');
 ok(app.includes('语文大冒险'), '独立项目名');
 const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
-ok(sw.includes('chinese-v3') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW独立缓存含绘本/动物');
-ok(app.includes("APP_VERSION = 'v3"), '版本号v3');
+ok(sw.includes('chinese-v4') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW v4独立缓存含绘本/动物');
+ok(app.includes("APP_VERSION = 'v4"), '版本号v4');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 ok(manifest.name.includes('语文'), 'manifest独立');
+
+// v4：去掉地图装饰动物排，吉祥物换小松鼠松松
+ok(!app.includes('map-animals') && !app.includes('theme.animals'), '地图无装饰小动物排');
+ok(!css.includes('.map-animals'), 'CSS无地图装饰排样式');
+ok(app.includes('function mascotSvg') && app.includes('mascot-tail') && app.includes('松松') && !app.includes('bunnySvg') && !app.includes('算算'), '吉祥物为小松鼠松松');
+ok((app.match(/mascotSvg\(/g) || []).length >= 8, '吉祥物覆盖首页/logo/气泡/通关/成绩单/错题本/绘本');
+const icon = readFileSync(new URL('../icons/icon.svg', import.meta.url), 'utf8');
+ok(icon.includes('小松鼠大尾巴') && icon.includes('抱松果') && !icon.includes('小白兔'), '图标为松鼠头像');
+ok(css.includes('.mascot-row.happy .mascot-face') && css.includes('.mascot-row.shake .mascot-face'), '答对跳/答错摇头动画保留');
 
 console.log(`\n结果：通过 ${pass} 项，失败 ${fail} 项`);
 process.exit(fail ? 1 : 0);

@@ -1,5 +1,5 @@
 // 语文大冒险 Service Worker：缓存 app shell，支持离线打开。
-const CACHE = 'chinese-v3';
+const CACHE = 'chinese-v4';
 const AUDIO_CACHE = 'chinese-audio-v1';
 const ASSETS = [
   './',

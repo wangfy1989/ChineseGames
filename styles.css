@@ -85,7 +85,7 @@ h1, h2, h3 { line-height: 1.55; margin-top: 0; }
   margin: 16px 0;
 }
 .hero { display: flex; gap: 20px; align-items: center; }
-.bunny { font-size: 92px; line-height: 1; animation: bob 2.2s ease-in-out infinite; }
+.mascot { font-size: 92px; line-height: 1; animation: bob 2.2s ease-in-out infinite; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 .hero h1 { margin: 0 0 8px; font-size: 34px; }
 .hero p { font-size: 19px; line-height: 1.8; margin: 0; }
@@ -140,12 +140,12 @@ h1, h2, h3 { line-height: 1.55; margin-top: 0; }
 .map-world.town .map-banner p { color: #7c4a21; }
 .map-world.space .map-banner p { color: #dbeafe; }
 .map-deco { font-size: 32px; letter-spacing: 14px; line-height: 1.5; }
-.bunny-bubble {
+.mascot-bubble {
   display: inline-flex; align-items: center; gap: 12px; max-width: 94%;
   background: #fff; border-radius: 999px; padding: 10px 22px 10px 14px;
   box-shadow: 0 6px 18px rgba(29,53,87,0.16); margin: 4px 0 12px;
 }
-.bunny-face { font-size: 40px; line-height: 1; animation: bob 2.2s ease-in-out infinite; flex: none; }
+.mascot-face { font-size: 40px; line-height: 1; animation: bob 2.2s ease-in-out infinite; flex: none; }
 .bubble-text { font-weight: 700; font-size: 19px; color: var(--navy); text-align: left; line-height: 1.75; }
 .map-track { position: relative; margin: 6px 8px 18px; }
 .map-path { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -205,8 +205,8 @@ h1, h2, h3 { line-height: 1.55; margin-top: 0; }
 .segment.current { background: var(--sun); border-color: var(--sun); }
 .play-count { font-weight: 800; font-size: 17px; color: var(--ink-soft); white-space: nowrap; }
 
-.bunny-row { display: flex; align-items: flex-start; gap: 12px; margin: 6px 2px 14px; }
-.bunny-row .bunny-face { font-size: 56px; }
+.mascot-row { display: flex; align-items: flex-start; gap: 12px; margin: 6px 2px 14px; }
+.mascot-row .mascot-face { font-size: 56px; }
 .speech {
   position: relative; background: #fff; border-radius: 24px;
   padding: 14px 20px; font-size: 20px; line-height: 1.8; font-weight: 600;
@@ -416,16 +416,16 @@ h1, h2, h3 { line-height: 1.55; margin-top: 0; }
 }
 .result-check .check-svg { width: 56px; height: 56px; }
 
-/* 答错温和反馈：小白兔轻轻摇头，不用大红叉；答对开心跳一下 */
-.bunny-row.shake .bunny-face { animation: bunny-shake 0.55s ease-in-out; }
-.bunny-row.happy .bunny-face { animation: bunny-hop 0.6s ease-in-out; }
-@keyframes bunny-shake {
+/* 答错温和反馈：小松鼠轻轻摇头，不用大红叉；答对开心跳一下 */
+.mascot-row.shake .mascot-face { animation: mascot-shake 0.55s ease-in-out; }
+.mascot-row.happy .mascot-face { animation: mascot-hop 0.6s ease-in-out; }
+@keyframes mascot-shake {
   0%, 100% { transform: rotate(0deg); }
   25% { transform: rotate(-7deg); }
   55% { transform: rotate(6deg); }
   80% { transform: rotate(-3deg); }
 }
-@keyframes bunny-hop {
+@keyframes mascot-hop {
   0%, 100% { transform: translateY(0) scale(1); }
   40% { transform: translateY(-12px) scale(1.08); }
   70% { transform: translateY(0) scale(0.97); }
@@ -443,7 +443,7 @@ h1, h2, h3 { line-height: 1.55; margin-top: 0; }
   .celebrate-particle { display: none; animation: none; }
   .result-check { animation: none; }
   .check-landing { opacity: 1; transform: none; animation: none; }
-  .bunny-row.shake .bunny-face, .bunny-row.happy .bunny-face { animation: none; }
+  .mascot-row.shake .mascot-face, .mascot-row.happy .mascot-face { animation: none; }
 }
 @media (max-width: 640px) {
   .celebrate-badge { width: 150px; height: 150px; }
@@ -468,7 +468,7 @@ h1, h2, h3 { line-height: 1.55; margin-top: 0; }
 .btn:disabled { opacity: 0.4; }
 
 .result { text-align: center; padding: 36px 22px; }
-.result-bunny { font-size: 80px; }
+.result-mascot { font-size: 80px; }
 .result h1 { font-size: 38px; }
 .result p { font-size: 19px; line-height: 1.8; }
 .big-stars { font-size: 50px; letter-spacing: 6px; margin: 10px 0; }
@@ -555,13 +555,13 @@ summary { cursor: pointer; font-weight: 700; color: #2b7a3d; padding: 6px 0; fon
   .expr { font-size: 34px; gap: 7px; }
   .level-name { font-size: 24px; }
   .speech { font-size: 19px; padding: 12px 16px; }
-  .bunny-row .bunny-face { font-size: 46px; }
+  .mascot-row .mascot-face { font-size: 46px; }
   .btn.big { font-size: 23px; padding: 13px 34px; }
   .page-title { font-size: 31px; }
   .timer-label { min-width: 76px; font-size: 18px; }
 }
 
-/* ================= v8：小屏一页显示 + 小白兔 + 宝箱 =================
+/* ================= v8：小屏一页显示 + 小松鼠 + 宝箱 =================
    基准 768×1024 / 600×960 / 390×844 竖屏与横屏：
    整页 100dvh，答题页 flex 压缩，配图/间距优先缩，题目≥36px、拼音≥14px 不缩 */
 html, body { height: 100%; }
@@ -569,7 +569,7 @@ body { height: 100dvh; overflow: hidden; }
 #app { height: 100dvh; display: flex; flex-direction: column; }
 .topbar { flex: none; padding: clamp(5px, 1.1dvh, 10px) 16px; }
 .logo { display: inline-flex; align-items: center; gap: 7px; }
-.logo .bunny-svg { width: 36px; height: 36px; }
+.logo .mascot-svg { width: 36px; height: 36px; }
 .stats { font-size: clamp(14px, 2.2dvh, 17px); gap: clamp(7px, 1.6vw, 14px); }
 .chip-btn { min-height: 38px; padding: 6px 14px; }
 .page {
@@ -580,23 +580,25 @@ body { height: 100dvh; overflow: hidden; }
 .app-version { flex: none; padding: 3px 0 7px; font-size: 12px; }
 .card { padding: clamp(14px, 2.6dvh, 24px); margin: clamp(8px, 1.6dvh, 16px) 0; }
 
-/* 小白兔尺寸与动画 */
-.bunny-svg { display: block; }
-.bunny-hero { flex: none; animation: bob 2.2s ease-in-out infinite; }
-.bunny-hero .bunny-svg { width: clamp(74px, 13dvh, 112px); height: auto; }
-.bunny-face { display: inline-flex; flex: none; animation: bob 2.2s ease-in-out infinite; }
-.bunny-row .bunny-face .bunny-svg { width: clamp(50px, 8.5dvh, 68px); height: auto; }
-.bunny-bubble .bunny-face .bunny-svg { width: 52px; height: auto; }
-.result-bunny { display: flex; align-items: center; justify-content: center; gap: 10px; }
-.result-bunny .bunny-svg { width: clamp(76px, 13dvh, 104px); height: auto; animation: bunny-hop 0.9s ease-in-out infinite; }
+/* 小松鼠尺寸与动画 */
+.mascot-svg { display: block; }
+.mascot-hero { flex: none; animation: bob 2.2s ease-in-out infinite; }
+.mascot-hero .mascot-svg { width: clamp(74px, 13dvh, 112px); height: auto; }
+.mascot-face { display: inline-flex; flex: none; animation: bob 2.2s ease-in-out infinite; }
+.mascot-row .mascot-face .mascot-svg { width: clamp(50px, 8.5dvh, 68px); height: auto; }
+.mascot-bubble .mascot-face .mascot-svg { width: 52px; height: auto; }
+.result-mascot { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.result-mascot .mascot-svg { width: clamp(76px, 13dvh, 104px); height: auto; animation: mascot-hop 0.9s ease-in-out infinite; }
 .result-emoji { font-size: 46px; }
-.empty-bunny .bunny-svg { width: 68px; height: auto; margin: 0 auto 8px; }
-.bunny-ear { transform-box: fill-box; transform-origin: 50% 92%; }
-.bunny-row.shake .ear-l { animation: ear-droop-l 0.95s ease-in-out both; }
-.bunny-row.shake .ear-r { animation: ear-droop-r 0.95s ease-in-out both; }
+.empty-mascot .mascot-svg { width: 68px; height: auto; margin: 0 auto 8px; }
+.mascot-ear { transform-box: fill-box; transform-origin: 50% 92%; }
+.mascot-row.shake .ear-l { animation: ear-droop-l 0.95s ease-in-out both; }
+.mascot-row.shake .ear-r { animation: ear-droop-r 0.95s ease-in-out both; }
 @keyframes ear-droop-l { 0%, 100% { transform: rotate(0deg); } 30%, 72% { transform: rotate(-44deg); } }
 @keyframes ear-droop-r { 0%, 100% { transform: rotate(0deg); } 30%, 72% { transform: rotate(44deg); } }
-.bunny-row.happy .bunny-ear { animation: ear-wiggle 0.6s ease-in-out; }
+.mascot-row.happy .mascot-ear { animation: ear-wiggle 0.6s ease-in-out; }
+.mascot-tail { transform-box: fill-box; transform-origin: 20% 90%; }
+.mascot-row.happy .mascot-tail { animation: ear-wiggle 0.6s ease-in-out; }
 @keyframes ear-wiggle { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-7deg); } 70% { transform: rotate(7deg); } }
 
 /* 首页紧凑：一页尽量放下 */
@@ -666,7 +668,7 @@ body { height: 100dvh; overflow: hidden; }
   display: flex; align-items: center; justify-content: center;
 }
 .chest-celebrate { position: relative; text-align: center; }
-.celebrate-bunny { width: 150px; height: auto; margin: 0 auto; animation: bunny-hop 0.55s ease-in-out infinite; }
+.celebrate-mascot { width: 150px; height: auto; margin: 0 auto; animation: mascot-hop 0.55s ease-in-out infinite; }
 .chest-celebrate-text {
   font-family: var(--font-display); font-size: 36px; color: #1971c2;
   background: #fff; border: 4px solid #66d9e8; border-radius: 999px;
@@ -690,7 +692,7 @@ body { height: 100dvh; overflow: hidden; }
 .segments { flex: 1 1 70px; min-width: 56px; }
 .segment { height: 11px; }
 .play-count { font-size: 15px; }
-.bunny-row { margin: 0; gap: 10px; align-items: center; flex: none; }
+.mascot-row { margin: 0; gap: 10px; align-items: center; flex: none; }
 .speech {
   padding: clamp(9px, 1.7dvh, 14px) 18px;
   font-size: clamp(17px, 2.7dvh, 20px); line-height: 1.65;
@@ -778,7 +780,7 @@ body { height: 100dvh; overflow: hidden; }
   .entry small { font-size: 13px; line-height: 1.55; }
   .stats { font-size: 13px; }
   .logo { font-size: 19px; }
-  .logo .bunny-svg { width: 29px; height: 29px; }
+  .logo .mascot-svg { width: 29px; height: 29px; }
   .top-actions .chip-btn { padding: 5px 10px; font-size: 14px; }
   .exam-layout { grid-template-columns: 1fr; }
   .exam-nav { order: 2; max-height: 24dvh; }
@@ -806,7 +808,7 @@ body { height: 100dvh; overflow: hidden; }
   .answer-area { grid-area: answer; align-self: center; width: 100%; }
   .hint-box { grid-area: hint; align-self: center; }
   .play-page .actions, .exam-main .actions { grid-area: actions; }
-  .bunny-row .bunny-face .bunny-svg { width: 46px; }
+  .mascot-row .mascot-face .mascot-svg { width: 46px; }
   .speech { font-size: 16px; padding: 8px 15px; max-height: 21dvh; }
   .play-top .chip-btn { min-height: 34px; }
   .expr { font-size: 29px; }
@@ -819,16 +821,16 @@ body { height: 100dvh; overflow: hidden; }
   .option.long { font-size: 17px; }
   .btn { min-height: 46px; }
   .btn.big { min-height: 50px; }
-  .hero .bunny-hero .bunny-svg { width: 72px; }
+  .hero .mascot-hero .mascot-svg { width: 72px; }
   .entries { grid-template-columns: repeat(4, 1fr); }
   .entry small { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bunny-row.shake .bunny-ear, .bunny-row.happy .bunny-ear,
-  .bunny-hero, .bunny-face, .result-bunny .bunny-svg,
+  .mascot-row.shake .mascot-ear, .mascot-row.happy .mascot-ear,
+  .mascot-hero, .mascot-face, .result-mascot .mascot-svg,
   .chest-btn.ready, .chest-svg.opening .chest-lid,
-  .chest-svg.opened .chest-rays, .celebrate-bunny { animation: none; }
+  .chest-svg.opened .chest-rays, .celebrate-mascot { animation: none; }
   .chest-gem-fly { display: none; }
 }
 
@@ -840,7 +842,7 @@ body { height: 100dvh; overflow: hidden; }
   .btn { min-height: 46px; }
   .speech { font-size: 17px; line-height: 1.55; padding: 9px 15px; }
   .speech .explain { font-size: 16px; }
-  .bunny-row .bunny-face .bunny-svg { width: 48px; }
+  .mascot-row .mascot-face .mascot-svg { width: 48px; }
   .visual-wrap { min-height: 44px; }
   .option { min-height: clamp(50px, 8dvh, 68px); }
 }
@@ -862,7 +864,7 @@ body { height: 100dvh; overflow: hidden; }
   .slot { height: 42px; min-width: 48px; font-size: 25px; }
   .key { height: 44px; }
   .speech { font-size: 15px; line-height: 1.5; padding: 7px 14px; max-height: 54px; }
-  .bunny-row .bunny-face .bunny-svg { width: 40px; }
+  .mascot-row .mascot-face .mascot-svg { width: 40px; }
   .timer-track { height: 10px; }
   .timer-label { font-size: 14px; }
   .btn { min-height: 42px; padding: 7px 22px; }
@@ -922,8 +924,6 @@ body { height: 100dvh; overflow: hidden; }
   .book-emoji { font-size: 44px; }
 }
 .visual-animal .animal-svg { width: clamp(110px, 22dvh, 170px); height: auto; }
-.map-animals { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
-.map-animals .animal-svg { width: 52px; height: auto; }
 .book-cover .animal-svg { width: 76px; height: auto; }
 .audio-row { display: flex; justify-content: center; margin: 4px 0 8px; }
 .audio-btn {

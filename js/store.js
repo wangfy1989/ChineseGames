@@ -138,7 +138,7 @@ export function titleOf(stars) {
   if (stars >= 18) return '拼音小能手';
   if (stars >= 9) return '汉字小探险家';
   if (stars >= 3) return '语文小萌新';
-  return '刚出发的小白兔';
+  return '刚出发的小松鼠';
 }
 
 // 地图宝箱：某学期全部关卡通关后解锁，奖励 = 基础10颗钻石 + 该图总星星加成

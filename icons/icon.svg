@@ -1,31 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#ff8fab"/>
+  <rect width="512" height="512" rx="110" fill="#f2a65a"/>
   <circle cx="256" cy="268" r="196" fill="#eaf7fd"/>
-  <!-- 小白兔长耳朵（粉色内耳） -->
-  <ellipse cx="178" cy="118" rx="42" ry="104" transform="rotate(-9 178 118)" fill="#ffffff" stroke="#ecd3dc" stroke-width="7"/>
-  <ellipse cx="178" cy="130" rx="20" ry="70" transform="rotate(-9 178 130)" fill="#ffb7c9"/>
-  <ellipse cx="334" cy="118" rx="42" ry="104" transform="rotate(9 334 118)" fill="#ffffff" stroke="#ecd3dc" stroke-width="7"/>
-  <ellipse cx="334" cy="130" rx="20" ry="70" transform="rotate(9 334 130)" fill="#ffb7c9"/>
-  <!-- 圆脸 -->
-  <ellipse cx="256" cy="322" rx="138" ry="120" fill="#ffffff" stroke="#ecd3dc" stroke-width="7"/>
-  <!-- 腮红 -->
-  <ellipse cx="160" cy="362" rx="30" ry="18" fill="#ffc2d1"/>
-  <ellipse cx="352" cy="362" rx="30" ry="18" fill="#ffc2d1"/>
-  <!-- 眼睛 -->
-  <circle cx="208" cy="308" r="16" fill="#3a2e39"/>
-  <circle cx="304" cy="308" r="16" fill="#3a2e39"/>
-  <circle cx="214" cy="301" r="5.5" fill="#ffffff"/>
-  <circle cx="310" cy="301" r="5.5" fill="#ffffff"/>
-  <!-- 粉鼻子、嘴巴、门牙 -->
-  <ellipse cx="256" cy="344" rx="17" ry="12" fill="#ff8fab"/>
-  <path d="M256 356 Q256 374 232 376 M256 356 Q256 374 280 376" stroke="#c97b92" stroke-width="7" fill="none" stroke-linecap="round"/>
-  <rect x="234" y="376" width="44" height="36" rx="8" fill="#ffffff" stroke="#e5cdd6" stroke-width="6"/>
-  <line x1="256" y1="376" x2="256" y2="412" stroke="#e5cdd6" stroke-width="6"/>
-  <!-- 蝴蝶结 -->
-  <path d="M356 214 L404 190 L404 238 Z" fill="#ff8fab"/>
-  <path d="M356 214 L308 190 L308 238 Z" fill="#ffa4bc"/>
-  <circle cx="356" cy="214" r="15" fill="#ff6b93"/>
-  <!-- 语字气泡（语文版独立图标） -->
+  <!-- 小松鼠大尾巴 -->
+  <path d="M340 440 Q470 370 438 190 Q424 92 336 112 Q404 200 366 316 Q338 400 340 440Z" fill="#e8913a" stroke="#c96f22" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M366 408 Q434 340 412 210" fill="none" stroke="#f7c08a" stroke-width="26" stroke-linecap="round"/>
+  <!-- 耳朵 -->
+  <path d="M162 168 L132 74 L222 124Z" fill="#e8913a" stroke="#c96f22" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M170 146 L156 104 L198 130Z" fill="#ffb7c9"/>
+  <path d="M306 160 L336 66 L382 140Z" fill="#e8913a" stroke="#c96f22" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M318 140 L334 98 L358 134Z" fill="#ffb7c9"/>
+  <!-- 脸和身体 -->
+  <ellipse cx="250" cy="306" rx="138" ry="146" fill="#f2a65a" stroke="#c96f22" stroke-width="8"/>
+  <ellipse cx="250" cy="372" rx="72" ry="78" fill="#fff3e2"/>
+  <ellipse cx="156" cy="322" rx="30" ry="18" fill="#ffc2d1"/>
+  <ellipse cx="344" cy="322" rx="30" ry="18" fill="#ffc2d1"/>
+  <circle cx="204" cy="282" r="17" fill="#3a2e39"/>
+  <circle cx="296" cy="282" r="17" fill="#3a2e39"/>
+  <circle cx="210" cy="275" r="6" fill="#ffffff"/>
+  <circle cx="302" cy="275" r="6" fill="#ffffff"/>
+  <ellipse cx="250" cy="318" rx="19" ry="14" fill="#8a4b1f"/>
+  <path d="M218 348 Q250 366 282 348" stroke="#8a4b1f" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- 抱松果 -->
+  <ellipse cx="250" cy="424" rx="42" ry="48" fill="#a9743f" stroke="#7c4a21" stroke-width="7"/>
+  <path d="M210 402 Q250 368 290 402Z" fill="#6fbf73"/>
+  <path d="M226 422 q24 16 48 0 M226 442 q24 16 48 0" fill="none" stroke="#7c4a21" stroke-width="6" stroke-linecap="round"/>
+  <!-- 语字气泡 -->
   <circle cx="418" cy="104" r="54" fill="#9775fa"/>
   <text x="418" y="130" font-size="66" font-weight="bold" fill="#ffffff" text-anchor="middle" font-family="sans-serif">语</text>
   <!-- 钻石 -->

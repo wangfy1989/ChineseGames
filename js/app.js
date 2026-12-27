@@ -24,7 +24,7 @@ let storySession = null; // 绘本阅读会话
 let toastTimer = null;
 let openingChest = null; // 正在开箱动画的年级，防重复点击
 
-const APP_VERSION = 'v3 · 2026-12-27';
+const APP_VERSION = 'v4 · 2026-12-27';
 const py = (t) => annotate(t, state.settings.pinyin);
 const save = () => saveState(state);
 
@@ -184,39 +184,32 @@ function addMistake(q, user) {
 }
 
 // ---------- 通用组件 ----------
-// 吉祥物小白兔「算算」：长耳朵粉内耳、圆脸、腮红、门牙，SVG 手绘可爱风
-function bunnySvg(cls = '') {
-  return `<svg class="bunny-svg ${cls}" viewBox="0 0 120 124" aria-hidden="true" focusable="false">
-    <g class="bunny-ear ear-l">
-      <ellipse cx="41" cy="30" rx="11.5" ry="29" transform="rotate(-9 41 30)" fill="#ffffff" stroke="#ecd3dc" stroke-width="2.5"/>
-      <ellipse cx="41" cy="33" rx="5.5" ry="19" transform="rotate(-9 41 33)" fill="#ffb7c9"/>
+// 吉祥物小松鼠「松松」：大尾巴、抱松果、腮红，SVG 手绘可爱风（基于 animals.js 松鼠形象优化放大）
+function mascotSvg(cls = '') {
+  return `<svg class="mascot-svg ${cls}" viewBox="0 0 120 124" aria-hidden="true" focusable="false">
+    <g class="mascot-tail">
+      <path d="M86 108 Q118 84 108 36 Q102 8 80 16 Q98 42 84 74 Q72 98 86 108Z" fill="#e8913a" stroke="#c96f22" stroke-width="2.5"/>
+      <path d="M91 99 Q109 76 101 42" fill="none" stroke="#f7c08a" stroke-width="7" stroke-linecap="round"/>
     </g>
-    <g class="bunny-ear ear-r">
-      <ellipse cx="79" cy="30" rx="11.5" ry="29" transform="rotate(9 79 30)" fill="#ffffff" stroke="#ecd3dc" stroke-width="2.5"/>
-      <ellipse cx="79" cy="33" rx="5.5" ry="19" transform="rotate(9 79 33)" fill="#ffb7c9"/>
-    </g>
-    <ellipse cx="60" cy="82" rx="35" ry="31" fill="#ffffff" stroke="#ecd3dc" stroke-width="2.5"/>
-    <ellipse cx="35" cy="92" rx="7.5" ry="4.8" fill="#ffc2d1" opacity="0.95"/>
-    <ellipse cx="85" cy="92" rx="7.5" ry="4.8" fill="#ffc2d1" opacity="0.95"/>
-    <circle cx="48" cy="78" r="4.2" fill="#3a2e39"/>
-    <circle cx="72" cy="78" r="4.2" fill="#3a2e39"/>
-    <circle cx="49.5" cy="76.5" r="1.4" fill="#ffffff"/>
-    <circle cx="73.5" cy="76.5" r="1.4" fill="#ffffff"/>
-    <ellipse cx="60" cy="87" rx="4.2" ry="3.1" fill="#ff8fab"/>
-    <path d="M60 90 Q60 95 54 95 M60 90 Q60 95 66 95" stroke="#c97b92" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <rect x="54" y="95" width="12" height="9.5" rx="2.5" fill="#ffffff" stroke="#e5cdd6" stroke-width="1.8"/>
-    <line x1="60" y1="95" x2="60" y2="104.5" stroke="#e5cdd6" stroke-width="1.8"/>
-    <g class="bunny-bow">
-      <path d="M88 52 L102 44 L102 60 Z" fill="#ff8fab"/>
-      <path d="M88 52 L74 44 L74 60 Z" fill="#ffa4bc"/>
-      <circle cx="88" cy="52" r="4.6" fill="#ff6b93"/>
-    </g>
+    <g class="mascot-ear ear-l"><path d="M38 36 L30 12 L52 26Z" fill="#e8913a" stroke="#c96f22" stroke-width="2.5" stroke-linejoin="round"/><path d="M39 30 L36 19 L46 26Z" fill="#ffb7c9"/></g>
+    <g class="mascot-ear ear-r"><path d="M72 34 L78 10 L90 28Z" fill="#e8913a" stroke="#c96f22" stroke-width="2.5" stroke-linejoin="round"/><path d="M75 28 L78 18 L84 27Z" fill="#ffb7c9"/></g>
+    <ellipse cx="58" cy="74" rx="34" ry="38" fill="#f2a65a" stroke="#c96f22" stroke-width="2.5"/>
+    <ellipse cx="58" cy="90" rx="18" ry="21" fill="#fff3e2"/>
+    <ellipse cx="33" cy="76" rx="7.5" ry="4.8" fill="#ffc2d1" opacity="0.95"/>
+    <ellipse cx="83" cy="76" rx="7.5" ry="4.8" fill="#ffc2d1" opacity="0.95"/>
+    <circle cx="46" cy="65" r="4.4" fill="#3a2e39"/><circle cx="70" cy="65" r="4.4" fill="#3a2e39"/>
+    <circle cx="47.5" cy="63.5" r="1.5" fill="#ffffff"/><circle cx="71.5" cy="63.5" r="1.5" fill="#ffffff"/>
+    <ellipse cx="58" cy="74" rx="4.8" ry="3.5" fill="#8a4b1f"/>
+    <path d="M50 84 Q58 89 66 84" fill="none" stroke="#8a4b1f" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="58" cy="101" rx="10" ry="12" fill="#a9743f" stroke="#7c4a21" stroke-width="2"/>
+    <path d="M48 95 Q58 86 68 95Z" fill="#6fbf73"/>
+    <path d="M52 100 q6 4 12 0 M52 106 q6 4 12 0" fill="none" stroke="#7c4a21" stroke-width="1.8" stroke-linecap="round"/>
   </svg>`;
 }
 
 function header() {
   return `<header class="topbar">
-    <button class="logo" data-action="go" data-view="home">${bunnySvg('logo-bunny')} 语文大冒险</button>
+    <button class="logo" data-action="go" data-view="home">${mascotSvg('logo-mascot')} 语文大冒险</button>
     <div class="stats">
       <span title="金币">💰 ${state.coins}</span>
       <span title="钻石">💎 ${state.diamonds || 0}</span>
@@ -363,10 +356,10 @@ function questionCard(q, parts = {}) {
   </section>`;
 }
 
-// 小白兔算算气泡（鼓励 / 判定结果；解析默认不显示，点「看解析」才展开）
-function bunnyBubble(html, mood = '') {
-  return `<div class="bunny-row ${mood}">
-    <span class="bunny-face" aria-hidden="true">${bunnySvg()}</span>
+// 小松鼠松松气泡（鼓励 / 判定结果；解析默认不显示，点「看解析」才展开）
+function mascotBubble(html, mood = '') {
+  return `<div class="mascot-row ${mood}">
+    <span class="mascot-face" aria-hidden="true">${mascotSvg()}</span>
     <div class="speech">${html}</div>
   </div>`;
 }
@@ -422,7 +415,7 @@ function chestZone(g) {
   </div>`;
 }
 
-// 开箱庆祝：小白兔开心跳 + 钻石飞出
+// 开箱庆祝：小松鼠开心跳 + 钻石飞出
 function showChestCelebration(diamonds) {
   document.querySelectorAll('.chest-overlay').forEach((el) => el.remove());
   const gems = Array.from({ length: 12 }, (_, i) => {
@@ -432,7 +425,7 @@ function showChestCelebration(diamonds) {
   }).join('');
   const holder = document.createElement('div');
   holder.innerHTML = `<div class="chest-overlay" aria-hidden="true">
-    <div class="chest-celebrate">${bunnySvg('celebrate-bunny')}
+    <div class="chest-celebrate">${mascotSvg('celebrate-mascot')}
       <div class="chest-celebrate-text">💎 +${diamonds} 颗钻石！</div>${gems}
     </div></div>`;
   const overlay = holder.firstElementChild;
@@ -465,7 +458,7 @@ const ENCOURAGE = [
   '仔细读题，慢慢想，你可以的！',
   '先读一读拼音，再选汉字。',
   '想一想这个字宝宝长什么样。',
-  '不着急，算算陪你一起读。',
+  '不着急，松松陪你一起读。',
   '看清声调，读准字音哦。',
   '最后一题啦，加油冲刺！',
 ];
@@ -477,9 +470,9 @@ function viewHome() {
   return `${header()}
   <main class="page">
     <section class="hero card">
-      <div class="bunny-hero" aria-hidden="true">${bunnySvg()}</div>
+      <div class="mascot-hero" aria-hidden="true">${mascotSvg()}</div>
       <div>
-        <h1>${py('你好，我是算算！')}</h1>
+        <h1>${py('你好，我是松松！')}</h1>
         <p>${py('和我一起去语文世界探险吧。')}</p>
         <div class="hero-stats">
           <span>★ ${titleOf(state.stars)}</span>
@@ -531,10 +524,10 @@ function viewHome() {
   </main>`;
 }
 
-// ---------- 闯关地图（原型式：场景横幅 + 小白兔算算气泡 + 蜿蜒虚线路径 + 编号圆形节点） ----------
+// ---------- 闯关地图（原型式：场景横幅 + 小松鼠松松气泡 + 蜿蜒虚线路径 + 编号圆形节点） ----------
 const MAP_THEMES = {
-  1: { cls: 'forest', deco: '🌲🌳🍄🌲', animals: ['rabbit', 'squirrel', 'bird', 'snail'], sub: '跟着算算穿过拼音森林，读准拼音，认好汉字！' },
-  2: { cls: 'town', deco: '🌸🌼🦋🌸', animals: ['butterfly', 'bee', 'chick', 'frog'], sub: '在汉字花园里读课文、背古诗，汉字宝宝开花啦。' },
+  1: { cls: 'forest', deco: '🌲🌳🍄🌲', sub: '跟着松松穿过拼音森林，读准拼音，认好汉字！' },
+  2: { cls: 'town', deco: '🌸🌼🦋🌸', sub: '在汉字花园里读课文、背古诗，汉字宝宝开花啦。' },
 };
 
 function mapPathSvg(points, height) {
@@ -577,9 +570,8 @@ function viewMap() {
           <div class="map-deco" aria-hidden="true">${theme.deco}</div>
           <h2>一年级${g.semester} · ${g.world}</h2>
           <p>${theme.sub}</p>
-          <div class="bunny-bubble"><span class="bunny-face" aria-hidden="true">${bunnySvg()}</span>
-            <span class="bubble-text">算算：${esc(bubble)}</span></div>
-          <div class="map-animals" aria-hidden="true">${theme.animals.map((a) => animalSvg(a)).join('')}</div>
+          <div class="mascot-bubble"><span class="mascot-face" aria-hidden="true">${mascotSvg()}</span>
+            <span class="bubble-text">松松：${esc(bubble)}</span></div>
         </div>
         <div class="map-track" style="height:${height}px">
           ${mapPathSvg(points, height)}
@@ -709,7 +701,7 @@ function viewPlay() {
       <button class="chip-btn ${state.settings.sound !== false ? 'on' : ''}" data-action="toggle-sound" title="音效开关">${state.settings.sound !== false ? '🔊' : '🔇'}</button>
       <span class="play-count">第 ${session.idx + 1}/${total} 题</span>
     </div>
-    ${bunnyBubble(bubble, fb ? (fb.ok ? 'happy' : 'shake') : '')}
+    ${mascotBubble(bubble, fb ? (fb.ok ? 'happy' : 'shake') : '')}
     ${state.settings.countdown ? `<div class="timer-row">
       <div class="timer-track"><div id="timer-bar" class="${session.timeLeft < 10 ? 'low' : ''}" style="width:${Math.max(0, session.timeLeft / duration * 100)}%"></div></div>
       <span class="timer-label ${session.timeLeft < 10 ? 'low' : ''}" id="timer-label">⏰ ${Math.max(0, Math.ceil(session.timeLeft))}秒</span>
@@ -828,7 +820,7 @@ function viewLevelResult() {
   return `${header()}
   <main class="page narrow">
     <section class="card result">
-      <div class="result-bunny">${bunnySvg()}<span class="result-emoji">🎉</span></div>
+      <div class="result-mascot">${mascotSvg()}<span class="result-emoji">🎉</span></div>
       <h1>${py('通关啦！')}</h1>
       <div class="big-stars">${'⭐'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</div>
       <p>一次答对 ${session.firstRight}/${session.questions.length} 题</p>
@@ -872,7 +864,7 @@ function viewMistakes() {
         <option value="fill" ${f.type === 'fill' ? 'selected' : ''}>选字填空</option>
       </select>
     </div>
-    ${list.length === 0 ? `<section class="card empty"><span class="empty-bunny">${bunnySvg()}</span>${py('这里还没有错题，继续保持！')}</section>` :
+    ${list.length === 0 ? `<section class="card empty"><span class="empty-mascot">${mascotSvg()}</span>${py('这里还没有错题，继续保持！')}</section>` :
       Object.entries(groups).map(([knowledge, items]) => `
         <section class="grade-block">
           <h2>${esc(knowledge)} <small>（${items.length}道）</small></h2>
@@ -1081,7 +1073,7 @@ function viewExamResult() {
             stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>` : ''}
-      <div class="result-bunny">${bunnySvg()}<span class="result-emoji">${record.score >= 90 ? '🏆' : record.score >= 60 ? '🎉' : '💪'}</span></div>
+      <div class="result-mascot">${mascotSvg()}<span class="result-emoji">${record.score >= 90 ? '🏆' : record.score >= 60 ? '🎉' : '💪'}</span></div>
       <h1>${esc(record.title)}成绩单</h1>
       <div class="score-big">${record.score}<small>分</small></div>
       <p>附加题 +${record.bonusScore} 分 · 答对 ${record.correct}/${record.total} 题 ·
@@ -1271,7 +1263,7 @@ function viewStoryQuiz() {
       <span class="level-name">${story.emoji} ${py(story.title)}</span>
       <span class="play-count">小问题 ${storySession.qIdx + 1}/${story.questions.length}</span>
     </div>
-    ${bunnyBubble(bubble, fb ? (fb.ok ? 'happy' : 'shake') : '')}
+    ${mascotBubble(bubble, fb ? (fb.ok ? 'happy' : 'shake') : '')}
     <section class="card question-card">
       <div class="q-meta"><span class="tag">${py('故事理解')}</span></div>
       <p class="q-prompt">${py(q.stem)}</p>
@@ -1298,7 +1290,7 @@ function viewStoryDone() {
   return `${header()}
   <main class="page narrow">
     <section class="card result">
-      <div class="result-bunny">${bunnySvg()}<span class="result-emoji">${story.emoji}</span></div>
+      <div class="result-mascot">${mascotSvg()}<span class="result-emoji">${story.emoji}</span></div>
       <h1>${py('读完啦！')}《${py(story.title)}》</h1>
       <div class="big-stars">${'⭐'.repeat(rec.stars || 1)}${'☆'.repeat(3 - (rec.stars || 1))}</div>
       <p class="story-moral">🌟 ${py('小寓意：')}${py(story.moral)}</p>
