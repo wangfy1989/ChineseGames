@@ -1,7 +1,7 @@
 # 语文大冒险 · 苏教版一年级语文训练游戏
 
 独立项目，与数学版 KidGames 分开：独立目录、独立 localStorage（`chinese-g1-v1`）、
-独立 PWA manifest / 图标 / 版本号（v1）。
+独立 PWA manifest / 图标 / 版本号（v2）。
 建议 GitHub 仓库名 **ChineseGames**，GitHub Pages 地址
 https://wangfy1989.github.io/ChineseGames/ （与数学 https://wangfy1989.github.io/KidGames/ 分开）。
 
@@ -22,7 +22,7 @@ https://wangfy1989.github.io/ChineseGames/ （与数学 https://wangfy1989.githu
 ## 模块
 
 - 闯关地图：蜿蜒路径节点、每关 6 题、星星/金币/连对、通关宝箱开钻石（每图一次）。
-- 题型：拼音认读、听音选（🔊 朗读按钮，speechSynthesis 中文朗读）、拼读组合、
+- 题型：拼音认读、听音选（🔊 真人发音按钮，Audio-CMN 真人录音）、拼读组合、
   声调辨别、看图选拼音、拼音选汉字、看汉字选拼音、笔画笔顺、部首偏旁、组词、
   反义词/量词、句子排序/补全、课文内容理解、古诗填空。填空大按钮选字，不用系统键盘。
 - 绘本馆：20 个常见寓言（守株待兔、亡羊补牢、揠苗助长、画蛇添足、井底之蛙、
@@ -63,3 +63,9 @@ python3 -m http.server 8001
 ```bash
 node tests/run.mjs
 ```
+
+## 真人发音授权
+
+拼音发音来自 [Audio-CMN](https://github.com/hugolpz/audio-cmn) 真人录音，
+录制：Chen Wang，项目维护：Hugo Pierre Lopez，授权：CC BY-SA 4.0。
+听过的音节会被缓存，离线可再播。

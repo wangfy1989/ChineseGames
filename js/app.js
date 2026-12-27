@@ -24,7 +24,7 @@ let storySession = null; // 绘本阅读会话
 let toastTimer = null;
 let openingChest = null; // 正在开箱动画的年级，防重复点击
 
-const APP_VERSION = 'v1 · 2026-12-27';
+const APP_VERSION = 'v2 · 2026-12-27';
 const py = (t) => annotate(t, state.settings.pinyin);
 const save = () => saveState(state);
 
@@ -80,17 +80,53 @@ function playSound(name) {
   }
 }
 
-// 听音题朗读：speechSynthesis 中文朗读（拼音/汉字），无语音时 toast 提示
-function speakText(text) {
+// 听音题真人发音：Audio-CMN 真人录制音节（CC BY-SA 4.0，Chen Wang / Hugo Pierre Lopez）
+// https://github.com/hugolpz/audio-cmn
+const PINYIN_AUDIO_BASE = 'https://raw.githubusercontent.com/hugolpz/audio-cmn/master/64k/syllabs/cmn-';
+// 声母/韵母/整体认读教学代表音（课本代表字读音）
+const PINYIN_TEACHING_AUDIO = {
+  b:'bo1',p:'po1',m:'mo1',f:'fo2',d:'de2',t:'te4',n:'ne4',l:'le4',
+  g:'ge1',k:'ke1',h:'he1',j:'ji1',q:'qi1',x:'xi1',z:'zi1',c:'ci2',s:'si1',
+  zh:'zhi1',ch:'chi1',sh:'shi1',r:'ri4',y:'yi1',w:'wu1',
+  a:'a1',o:'o1',e:'e2',i:'yi1',u:'wu1','ü':'yu1',
+  ai:'ai1',ei:'ei1',ui:'wei1',ao:'ao1',ou:'ou1',iu:'you1',ie:'ye1','üe':'yue1',er:'er3',
+  an:'an1',en:'en1',in:'yin1',un:'wen1','ün':'yun1',ang:'ang2',eng:'eng1',ing:'ying1',ong:'weng1',
+  zhi:'zhi1',chi:'chi1',shi:'shi1',ri:'ri4',zi:'zi1',ci:'ci1',si:'si1',
+  yi:'yi1',wu:'wu1',yu:'yu1',ye:'ye1',yue:'yue1',yuan:'yuan1',yin:'yin1',yun:'yun1',ying:'ying1',
+};
+const TONE_MARKS = {'ā':'a1','á':'a2','ǎ':'a3','à':'a4','ē':'e1','é':'e2','ě':'e3','è':'e4','ī':'i1','í':'i2','ǐ':'i3','ì':'i4','ō':'o1','ó':'o2','ǒ':'o3','ò':'o4','ū':'u1','ú':'u2','ǔ':'u3','ù':'u4','ǖ':'v1','ǘ':'v2','ǚ':'v3','ǜ':'v4'};
+// 带声调拼音 -> 音频文件名音节（如 mā->ma1，shuǐ->shui3，yú->yu2，xīng->xing1）
+function pinyinToAudioSyllable(py) {
+  let tone = '';
+  let out = '';
+  for (const ch of String(py || '').trim().toLowerCase()) {
+    if (TONE_MARKS[ch]) { out += TONE_MARKS[ch][0]; tone = TONE_MARKS[ch][1]; }
+    else if (ch === 'ü') out += 'v';
+    else out += ch;
+  }
+  out = out.replace(/[^a-zv]/g, '');
+  if (!out) return '';
+  // j/q/x/y 后 v 写回 u（ju/qu/xu/yu 音频文件用 u）
+  if (/^[jqxy]v/.test(out)) out = out.replace('v', 'u');
+  return out + (tone || '1');
+}
+let pinyinAudioEl = null;
+function playPinyinAudio(syllable) {
+  const file = PINYIN_TEACHING_AUDIO[syllable] || syllable;
+  if (!file) { toast('这个音暂时没有真人发音，请看拼音读一读。'); return; }
   try {
-    if (!('speechSynthesis' in window)) { toast('这个浏览器暂时不能朗读，请看题目想一想。'); return; }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text || ''));
-    u.lang = 'zh-CN';
-    u.rate = 0.75;
-    u.pitch = 1.1;
-    window.speechSynthesis.speak(u);
-  } catch { toast('朗读没成功，再点一次试试。'); }
+    if (pinyinAudioEl) { pinyinAudioEl.pause(); }
+    pinyinAudioEl = new Audio(PINYIN_AUDIO_BASE + file + '.mp3');
+    pinyinAudioEl.onerror = () => toast('真人发音没加载出来，检查网络后再点一次。');
+    const p = pinyinAudioEl.play();
+    if (p && p.catch) p.catch(() => toast('真人发音没播放成功，再点一次试试。'));
+  } catch { toast('真人发音没播放成功，再点一次试试。'); }
+}
+// 听一听：从题目 audio 文案中取带声调拼音，播放真人音节；无拼音时按教学代表音
+function speakText(text) {
+  const m = String(text || '').match(/[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]+/i);
+  if (m) { playPinyinAudio(pinyinToAudioSyllable(m[0])); return; }
+  toast('这个音暂时没有真人发音，请看题目想一想。');
 }
 
 function toast(msg) {
@@ -1119,7 +1155,7 @@ function viewParent() {
       }).join('')}</div>
     </section>
     <section class="card">
-      <h3>知识点掌握度（一次答对率，弱的在前面）</h3>
+      <h3>🎙️ 真人发音</h3><p class="sub">拼音发音来自 Audio-CMN 真人录音（CC BY-SA 4.0），录制：Chen Wang，项目：Hugo Pierre Lopez。仓库：https://github.com/hugolpz/audio-cmn</p></section><section class="card"><h3>知识点掌握度（一次答对率，弱的在前面）</h3>
       ${mastery.length === 0 ? '<p class="sub">还没有答题记录，先去闯一关吧。</p>' :
         mastery.map((m) => `
           <div class="bar-row"><span>${esc(m.name)}</span>

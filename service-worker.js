@@ -1,5 +1,6 @@
 // 语文大冒险 Service Worker：缓存 app shell，支持离线打开。
-const CACHE = 'chinese-v1';
+const CACHE = 'chinese-v2';
+const AUDIO_CACHE = 'chinese-audio-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -24,14 +25,27 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== AUDIO_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  // 跨域请求（如 Google Fonts 字体）不拦截：离线时字体加载失败自动回退系统字体，不影响页面
+  // 真人拼音音频：cache-first 运行时缓存（含跨域 opaque），听过的音节离线可再播
+  if (event.request.url.includes('raw.githubusercontent.com/hugolpz/audio-cmn/')) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE).then(async (cache) => {
+        const cached = await cache.match(event.request);
+        if (cached) return cached;
+        const res = await fetch(event.request);
+        if (res.ok || res.type === 'opaque') cache.put(event.request, res.clone());
+        return res;
+      })
+    );
+    return;
+  }
+  // 其他跨域请求（如 Google Fonts 字体）不拦截
   if (new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {

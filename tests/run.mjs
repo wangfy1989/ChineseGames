@@ -1,7 +1,7 @@
 // 语文大冒险自测：关卡/题库/绘本/宝箱/存档兼容/样式关键值
 import { readFileSync } from 'node:fs';
 import {
-  GRADES, LEVELS, levelsOfGrade, makeRng, makeLevelQuestions, makeSimilar,
+  GRADES, LEVELS, QUESTION_BANK, levelsOfGrade, makeRng, makeLevelQuestions, makeSimilar,
   makeExam, validateAnswer, slotTypesOf,
 } from '../js/questions.js';
 import { STORIES, storyById } from '../js/stories.js';
@@ -135,11 +135,21 @@ ok(/rt\s*\{[^}]*max\(14px/.test(css) || css.includes('max(14px'), '拼音>=14px'
 ok(css.includes('.bookshelf') && css.includes('.story-text'), '绘本馆样式');
 const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 ok(app.includes('showCorrectOverlay') && app.includes('CHECK_HOLD_MS'), '大√飞入气泡');
-ok(app.includes('speakText') && app.includes('speechSynthesis'), '听音朗读');
+ok(app.includes('playPinyinAudio') && app.includes('audio-cmn') && !app.includes('speechSynthesis'), '真人发音无机器朗读');
+ok(app.includes('PINYIN_TEACHING_AUDIO') && app.includes("ong:'weng1'") && app.includes("zh:'zhi1'"), '拼音教学代表音映射完整');
+ok(app.includes('CC BY-SA 4.0') && app.includes('Chen Wang'), '家长页发音署名');
+// display 不得泄题：选择题 display 不得等于答案（分析类白名单：音节中找声母/韵母、拼读、笔画偏旁等 display 为题干对象）
+const LEAK_WHITELIST = /它的声母|它的韵母|拼在一起|几画|第一笔|偏旁|反义词|几个数字|嘴巴|特殊韵母/;
+let leaks = 0;
+for (const qs of Object.values(QUESTION_BANK)) for (const q of qs) {
+  if (q.type === 'choice' && q.display && q.display === q.answer && !LEAK_WHITELIST.test(q.stem)) leaks += 1;
+  if (q.audio && q.display && /[a-züāáǎàēéěèīíǐìōóǒòūúǔù]/.test(q.display)) leaks += 1; // 听音题不展示目标拼音
+}
+ok(leaks === 0, `display不泄题，泄题${leaks}道`);
 ok(app.includes('showExplain'), '提交与看解析分开');
 ok(app.includes('语文大冒险'), '独立项目名');
 const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
-ok(sw.includes('chinese-v1') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW独立缓存含绘本/动物');
+ok(sw.includes('chinese-v2') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW独立缓存含绘本/动物');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 ok(manifest.name.includes('语文'), 'manifest独立');
 
