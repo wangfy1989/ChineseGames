@@ -747,6 +747,13 @@ body { height: 100dvh; overflow: hidden; }
   line-height: 1.65; max-height: 15dvh; overflow-y: auto; flex: none; width: 100%;
 }
 .actions { margin-top: clamp(2px, 0.8dvh, 12px); gap: 12px; flex: none; }
+/* 提交按钮区在卡片外、答题页底部：题目再长也不被遮挡（iPad mini 6 长题 bug） */
+.play-actions {
+  flex: none; margin-top: 0; z-index: 6;
+  background: #fff; border-radius: 24px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 8px 24px rgba(29, 53, 87, 0.10);
+}
 .btn { min-height: clamp(48px, 7dvh, 58px); padding: 9px 27px; font-size: clamp(19px, 3.4dvh, 22px); }
 .btn.big { min-height: clamp(52px, 7.5dvh, 64px); padding: 10px 38px; font-size: clamp(21px, 3.8dvh, 25px); }
 
@@ -932,3 +939,64 @@ body { height: 100dvh; overflow: hidden; }
   box-shadow: 0 5px 0 rgba(70, 60, 160, 0.35); cursor: pointer; font-family: inherit;
 }
 .audio-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(70,60,160,0.35); }
+
+/* ================= v5：答题页整页滚动（iPad mini 6 长题修复，同步数学版 v10） =================
+   v4 的题目卡内部滚动（overflow:hidden）在 iPad 上手指落在选项/键盘按钮上时滚不动，
+   长题下半截和提交按钮会被遮挡。改为：整页（.play-page）滚动，题目卡不收缩、
+   不内部滚动、内容多长就多高；提交按钮区 sticky 吸底，滚动时始终可见可点。
+   正常题仍一页显示。绘本故事小问题页同为 .play-page，一并生效。 */
+.play-page {
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+.play-page *, .exam-page * { touch-action: pan-y pinch-zoom; }
+.play-page .question-card {
+  flex: 1 0 auto; min-height: min-content;
+  overflow: visible;
+}
+.play-page .visual-wrap { flex: 1 0 auto; }
+.play-page .visual { height: auto; }
+.play-page .speech, .play-page .hint-box {
+  max-height: none; overflow: visible;
+}
+.play-actions {
+  position: sticky; bottom: 0; z-index: 6;
+}
+/* 试卷页同理：整页滚动，题目卡不内部滚动，操作按钮吸底 */
+.exam-page {
+  overflow-y: auto; overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.exam-layout { flex: 1 0 auto; min-height: min-content; }
+.exam-main { overflow: visible; }
+.exam-main .question-card {
+  flex: none; min-height: min-content; overflow: visible;
+}
+.exam-main .visual-wrap { flex: none; }
+.exam-main .visual { height: auto; }
+.exam-main .actions {
+  padding: 8px 0 calc(4px + env(safe-area-inset-bottom, 0px));
+}
+.exam-nav {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+@media (orientation: landscape) and (max-height: 640px) {
+  .play-page .question-card, .exam-main .question-card {
+    grid-template-rows: auto auto auto auto auto;
+    /* 按钮已移到卡片外，网格区不再留 actions（与数学版一致） */
+    grid-template-areas:
+      "meta meta"
+      "prompt prompt"
+      "visual answer"
+      "hint answer";
+    align-content: start;
+  }
+  .question-card:has(.q-display) .visual-wrap { height: auto; align-self: start; }
+  .play-page .speech, .exam-page .speech { max-height: none; }
+}

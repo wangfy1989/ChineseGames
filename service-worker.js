@@ -1,5 +1,5 @@
 // 语文大冒险 Service Worker：缓存 app shell，支持离线打开。
-const CACHE = 'chinese-v4';
+const CACHE = 'chinese-v5';
 const AUDIO_CACHE = 'chinese-audio-v1';
 const ASSETS = [
   './',
@@ -45,19 +45,16 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  // 其他跨域请求（如 Google Fonts 字体）不拦截
+  // 其他跨域请求（如 Google Fonts 字体）不拦截：离线时字体加载失败自动回退系统字体，不影响页面
   if (new URL(event.request.url).origin !== self.location.origin) return;
+  // 网络优先：有网时永远拿最新版，避免旧缓存让修复迟迟不生效；离线才用缓存
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((res) => {
-        if (res.ok && new URL(event.request.url).origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      // 先用缓存快速打开，后台更新
-      return cached || network;
-    })
+    fetch(event.request).then((res) => {
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+      }
+      return res;
+    }).catch(() => caches.match(event.request))
   );
 });

@@ -24,7 +24,7 @@ let storySession = null; // 绘本阅读会话
 let toastTimer = null;
 let openingChest = null; // 正在开箱动画的年级，防重复点击
 
-const APP_VERSION = 'v4 · 2026-12-27';
+const APP_VERSION = 'v5 · 2026-12-29';
 const py = (t) => annotate(t, state.settings.pinyin);
 const save = () => saveState(state);
 
@@ -710,7 +710,8 @@ function viewPlay() {
       coins,
       answer: answerArea(q, session.values, session.active, session.selected),
       hint: session.showHint ? `<div class="hint-box">💡 ${py(q.hint)}</div>` : '',
-      actions: `<div class="actions center">
+    })}
+    <div class="actions center play-actions">
         ${fb?.ok
           ? `<button class="btn ghost" data-action="show-explain">${fb.showExplain ? '收起解析' : '👀 看解析'}</button>
              <button class="btn primary big" data-action="next-question">${session.idx + 1 >= total ? '看成绩 🏆' : '下一题 →'}</button>`
@@ -719,8 +720,7 @@ function viewPlay() {
                <button class="btn ghost" data-action="show-explain">${fb.showExplain ? '收起解析' : '👀 看解析'}</button>`
             : `<button class="btn ghost" data-action="hint">💡 提示</button>
                <button class="btn primary big" data-action="submit-answer">提交答案 ✓</button>`}
-      </div>`,
-    })}
+    </div>
   </main>`;
 }
 
@@ -1271,7 +1271,8 @@ function viewStoryQuiz() {
         `<button type="button" class="option ${String(o).length > 6 ? 'long' : ''} ${storySession.selected === o ? 'selected' : ''}"
           data-action="story-choice" data-value="${esc(o)}">${py(o)}</button>`).join('')}</div></div>
       ${fb?.showExplain ? `<p class="explain explain-box">正确答案：<strong>${py(q.answer)}</strong><br>${py(q.explanation)}</p>` : ''}
-      <div class="actions center">
+    </section>
+    <div class="actions center play-actions">
         ${fb?.ok
           ? `<button class="btn ghost" data-action="story-explain">${fb.showExplain ? '收起解析' : '👀 看解析'}</button>
              <button class="btn primary big" data-action="story-next-q">${storySession.qIdx + 1 >= story.questions.length ? '看寓意 🌟' : '下一题 →'}</button>`
@@ -1279,8 +1280,7 @@ function viewStoryQuiz() {
             ? `<button class="btn primary big" data-action="story-retry">再试一次 ↻</button>
                <button class="btn ghost" data-action="story-explain">${fb.showExplain ? '收起解析' : '👀 看解析'}</button>`
             : '<button class="btn primary big" data-action="story-submit">提交答案 ✓</button>'}
-      </div>
-    </section>
+    </div>
   </main>`;
 }
 

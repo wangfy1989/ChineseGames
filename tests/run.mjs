@@ -176,8 +176,8 @@ ok(app.includes('optionsNoPinyin(q) ? (t) => annotate(t, false) : py')
 ok(app.includes('showExplain'), '提交与看解析分开');
 ok(app.includes('语文大冒险'), '独立项目名');
 const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
-ok(sw.includes('chinese-v4') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW v4独立缓存含绘本/动物');
-ok(app.includes("APP_VERSION = 'v4"), '版本号v4');
+ok(sw.includes('chinese-v5') && sw.includes('AUDIO_CACHE') && sw.includes('stories.js') && sw.includes('animals.js'), 'SW v5独立缓存含绘本/动物');
+ok(app.includes("APP_VERSION = 'v5 · 2026-12-29'"), '版本号v5');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 ok(manifest.name.includes('语文'), 'manifest独立');
 
@@ -189,6 +189,27 @@ ok((app.match(/mascotSvg\(/g) || []).length >= 8, '吉祥物覆盖首页/logo/�
 const icon = readFileSync(new URL('../icons/icon.svg', import.meta.url), 'utf8');
 ok(icon.includes('小松鼠大尾巴') && icon.includes('抱松果') && !icon.includes('小白兔'), '图标为松鼠头像');
 ok(css.includes('.mascot-row.happy .mascot-face') && css.includes('.mascot-row.shake .mascot-face'), '答对跳/答错摇头动画保留');
+
+// v5：答题页整页滚动（同步数学版 v10，iPad mini 6 实机确认）+ SW 网络优先
+const v5css = css.slice(css.indexOf('v5：答题页整页滚动'));
+ok(v5css.length > 100 && css.indexOf('v5：答题页整页滚动') > css.indexOf('.bookshelf'), 'v5样式段在绘本馆样式之后（覆盖优先级）');
+for (const [name, needle] of [
+  ['整页滚动', '.play-page {\n  overflow-y: auto;'],
+  ['触摸纵向滚动', '.play-page *, .exam-page * { touch-action: pan-y pinch-zoom; }'],
+  ['题目卡不收缩不内部滚动', '.play-page .question-card {\n  flex: 1 0 auto; min-height: min-content;\n  overflow: visible;'],
+  ['提交按钮吸底', '.play-actions {\n  position: sticky; bottom: 0;'],
+  ['按钮区基础样式', '.play-actions {\n  flex: none; margin-top: 0; z-index: 6;\n  background: #fff;'],
+  ['气泡不内部滚动', '.play-page .speech, .play-page .hint-box {\n  max-height: none; overflow: visible;'],
+  ['试卷整页滚动', '.exam-page {\n  overflow-y: auto;'],
+  ['试卷题目卡不内部滚动', '.exam-main .question-card {\n  flex: none; min-height: min-content; overflow: visible;'],
+  ['横屏网格无actions区', '"meta meta"\n      "prompt prompt"\n      "visual answer"\n      "hint answer"'],
+]) ok(`v5 ${name}`, (name === '按钮区基础样式' ? css : v5css).includes(needle), needle);
+ok(app.includes('})}\n    <div class="actions center play-actions">'), 'v5 答题页按钮在题目卡外');
+ok(app.includes('</section>\n    <div class="actions center play-actions">'), 'v5 绘本小问题按钮在题目卡外');
+ok((app.match(/actions center play-actions/g) || []).length === 2, 'v5 play-actions 共2处（答题+绘本小问题）');
+ok(sw.includes('网络优先') && !sw.includes('先用缓存快速打开'), 'v5 SW网络优先');
+ok(sw.includes("const AUDIO_CACHE = 'chinese-audio-v1'") && sw.includes('raw.githubusercontent.com/hugolpz/audio-cmn/')
+  && sw.includes('k !== CACHE && k !== AUDIO_CACHE'), 'v5 真人音频cache-first与AUDIO_CACHE保留');
 
 console.log(`\n结果：通过 ${pass} 项，失败 ${fail} 项`);
 process.exit(fail ? 1 : 0);
